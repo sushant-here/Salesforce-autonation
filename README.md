@@ -1,4 +1,4 @@
-# Wayground Email Automation System
+# Sales Email Automation System
 
 AI-powered email classification and referral extraction for Wayground's sales team.
 
