@@ -1,0 +1,579 @@
+﻿Background & Problem Statement 
+Teacher-driven referrals from both product & email campaigns have historically been one of Wayground’s most effective acquisition channels. 
+Building on this strength, the monetization & revenue GTM teams have set an ambitious goal to triple referred-admin volume while doubling conversion, representing a 6x improvement and one third of all campus based revenue for 2026. 
+The Problem
+Today, two main problems exist: 
+1. Email based referral campaigns (will account for 30-50% of H1 referred admin volume) require heavy manual SDR effort to interpret replies, extract referrals, enrich contacts, and route follow-ups. 
+2. The SDR team has seen green shoots incorporating teacher testimonials and qualitative insight into working the referred admin; however, we can’t manually scale this. 
+AI Hack-a-thon Jobs to be Done  
+
+
+1. Make referral generating email campaigns possible: Process email replies to extract incomplete referrals => enrich their contact info + social proof from teacher from email thread. 
+2. Add genuine social proof to our outreach to referred admin: Add social proof to referred admin leads from teacher email thread. 
+3. Give key insight into our referred admin funnel: Enrich actual job titles of referred admin. 
+AI Hack-a-thon Concept 
+Use AI to automatically read teacher referral email replies, categorize intent, and turn qualified responses into enriched Salesforce leads. 
+
+
+Estimated SDR time savings for Q1 = 300 hours. 
+
+
+* Flow 1: Intent categorization (What kind of reply is this?)
+* Flow 2: Referral extraction + enrichment (Who should we contact, and with what context?) 
+
+
+Both flows operate on existing email data in Metabase and push structured outputs into Salesforce.
+
+
+Flow 1: Intent categorization (What kind of reply is this?) 
+
+
+Input
+	AI Task
+	Output 
+	Email replies where:
+* lead_source_detail = AI-hackathon-test
+Input includes:
+* Sender email address
+* Full email thread text
+	
+
+Classify each reply into one of the following categories:
+
+
+* Referral
+   * Indicates an admin referral but missing required contact info
+* Direct Engagement
+   * Teacher or recipient is interested / asking questions / wants to discuss but is not providing a referral
+* Not Interested
+* Support Request
+* Miscellaneous Engagement
+   * Replies that do not fit cleanly into the above categories
+	
+
+Write classification result to Salesforce:
+
+
+Match by teacher email address
+
+
+Populate field: Reply categorization [a]on the lead record 
+	
+
+*Ops note: In between Flows 1 & 2, referring teachers will be auto-sequenced into Outreach.io to ask for testimonials and deeper social proof. Second flow should occur after a 48-hour delay to give enough time for social proof to be gathered. 
+
+
+Flow 2: Referral extraction + enrichment (Who should we contact, and with what context?) 
+
+
+Input
+	AI Task
+	Output 
+	Email replies where:
+* lead_source_detail = <campaign_identifier> (test with examples)
+AND 
+
+[b][c]
+* Reply categorization includes categorization Complete Referral or Incomplete Referral
+
+
+—---AND—---
+
+
+Salesforce referring teacher leads where: 
+
+
+* Lead_source = Product Upsell or Website
+AND 
+* Title contains teacher
+
+
+—---AND—---
+Salesforce referred admin leads where: 
+
+
+* Lead_source = Referred Admin[d]
+
+
+[e][f]	
+
+
+1. Referral Extraction (for email replies input only) 
+
+
+If a referral exists, extract:
+* Full name
+* Title / role
+* Organization / school
+* Any qualitative teacher quote that indicates value or advocacy (Exclude negative or support-related language)
+
+
+2. Data Enrichment (relevant for all inputs) 
+
+
+If contact details are missing, attempt to enrich:
+Email address
+Phone number (optional)
+Use org + role + name as lookup keys
+
+
+If contact details are present, find their exact job title and verify their role. [g][h]
+
+
+3. Validation
+
+
+If enrichment fails:
+Flag for manual SDR review
+
+
+If enrichment succeeds:
+Proceed to lead creation or update 
+	
+
+Create a new Salesforce Lead (for email based referrals) 
+* Contact info
+* Attached social proof quote (if available) => in Social Proof[i][j] 
+* Tracking
+* Log outcome for reporting
+
+
+
+
+Update Salesforce referred admin lead record (for other inputs)
+* Verified info (job title)
+* Attached social proof quote (if available) => in Social Proof 
+
+
+	
+
+*Ops note: From there, referred admin leads will be sequenced in Outreach.io referencing the teacher social proof via synced field.  
+
+
+Important context - you’ll likely need to pull the email text via SQL… 
+As context, here is a dictionary of the data structure needed to query the data warehouse to find tracked email activity on leads and contacts. Parth would be able to help or answer any questions, or using Cursor for SQL queries. 
+
+
+#!/usr/bin/env python3
+"""
+Data structure documentation for Outreach email activity query.
+This dictionary contains all necessary information to understand and execute the query.
+"""
+
+
+QUERY_DATA_STRUCTURE = {
+   "query_name": "Outreach Email Activity - Leads and Contacts",
+   "description": "Find all Salesforce leads and contacts where we have tracked any email activity from Outreach in the last 3 years",
+   "project": "quizizz-org",
+   "date_range": {
+       "lookback_period": "3 years",
+       "calculation": "DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR)",
+       "description": "All email activity from the last 3 years"
+   },
+  
+   "tables": {
+       "salesforce_contact": {
+           "schema": "clean",
+           "full_path": "quizizz-org.clean.salesforce_contact",
+           "description": "Salesforce contacts table",
+           "fields_used": {
+               "email": {
+                   "type": "STRING",
+                   "required": True,
+                   "filter": "IS NOT NULL",
+                   "usage": "Primary identifier for matching and display"
+               },
+               "contact_id": {
+                   "type": "STRING",
+                   "required": True,
+                   "aliased_as": "record_id",
+                   "usage": "Unique identifier for contacts, used for matching"
+               },
+               "first_name": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Display field"
+               },
+               "last_name": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Display field"
+               },
+               "title": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Display field"
+               },
+               "account_id": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Links to account, used for display"
+               }
+           }
+       },
+      
+       "salesforce_lead": {
+           "schema": "clean",
+           "full_path": "quizizz-org.clean.salesforce_lead",
+           "description": "Salesforce leads table",
+           "fields_used": {
+               "email": {
+                   "type": "STRING",
+                   "required": True,
+                   "filter": "IS NOT NULL",
+                   "usage": "Primary identifier for matching and display"
+               },
+               "lead_id": {
+                   "type": "STRING",
+                   "required": True,
+                   "aliased_as": "record_id",
+                   "usage": "Unique identifier for leads, used for matching"
+               },
+               "first_name": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Display field"
+               },
+               "last_name": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Display field"
+               },
+               "title": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Display field"
+               },
+               "account_id": {
+                   "type": "STRING",
+                   "required": False,
+                   "usage": "Links to account, used for display"
+               }
+           }
+       },
+      
+       "salesforce_task": {
+           "schema": "clean",
+           "full_path": "quizizz-org.clean.salesforce_task",
+           "description": "Salesforce tasks table - contains email activities tracked in Salesforce",
+           "fields_used": {
+               "email": {
+                   "type": "STRING",
+                   "required": True,
+                   "filter": "IS NOT NULL (or contact_id/lead_id must be not null)",
+                   "transformation": "LOWER(email) AS from_email",
+                   "usage": "Email address of the contact/lead, used for matching"
+               },
+               "contact_id": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "IS NOT NULL (if email is null)",
+                   "usage": "Direct link to contact for matching"
+               },
+               "lead_id": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "IS NOT NULL (if email is null)",
+                   "usage": "Direct link to lead for matching"
+               },
+               "activity_date": {
+                   "type": "DATE",
+                   "required": True,
+                   "filter": ">= DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR)",
+                   "usage": "Date of the email activity, used for filtering and aggregation"
+               },
+               "type": {
+                   "type": "STRING",
+                   "required": True,
+                   "filter": "= 'Email'",
+                   "usage": "Identifies email-related tasks"
+               },
+               "task_subtype": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "= 'Email' (alternative to type)",
+                   "usage": "Alternative field to identify email tasks"
+               },
+               "outreach_sequence_name": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "IS NOT NULL",
+                   "usage": "Indicates the task is from an Outreach sequence"
+               },
+               "outreach_action": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "IS NOT NULL",
+                   "usage": "Indicates the task is from an Outreach action"
+               }
+           },
+           "filters": {
+               "date_filter": "activity_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR)",
+               "email_type_filter": "(type = 'Email' OR task_subtype = 'Email')",
+               "outreach_filter": "(outreach_sequence_name IS NOT NULL OR outreach_action IS NOT NULL)",
+               "identifier_filter": "(email IS NOT NULL OR contact_id IS NOT NULL OR lead_id IS NOT NULL)"
+           }
+       },
+      
+       "outreach_task": {
+           "schema": "clean",
+           "full_path": "quizizz-org.clean.outreach_task",
+           "description": "Outreach-specific tasks table - contains tasks directly from Outreach platform",
+           "fields_used": {
+               "email": {
+                   "type": "STRING",
+                   "required": True,
+                   "filter": "IS NOT NULL (or contact_id must be not null)",
+                   "transformation": "LOWER(email) AS from_email",
+                   "usage": "Email address of the contact, used for matching"
+               },
+               "contact_id": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "IS NOT NULL (if email is null)",
+                   "usage": "Direct link to contact for matching"
+               },
+               "completed_date": {
+                   "type": "DATE",
+                   "required": True,
+                   "filter": ">= DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR)",
+                   "aliased_as": "activity_date",
+                   "usage": "Date when the task was completed, used for filtering and aggregation"
+               },
+               "task_type": {
+                   "type": "STRING",
+                   "required": True,
+                   "filter": "LIKE '%email%' OR LIKE '%Email%'",
+                   "usage": "Identifies email-related tasks"
+               },
+               "seq_step_type": {
+                   "type": "STRING",
+                   "required": False,
+                   "filter": "LIKE '%email%' OR LIKE '%Email%'",
+                   "usage": "Alternative field to identify email tasks in sequences"
+               }
+           },
+           "filters": {
+               "date_filter": "completed_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 3 YEAR)",
+               "email_type_filter": "(task_type LIKE '%email%' OR task_type LIKE '%Email%' OR seq_step_type LIKE '%email%' OR seq_step_type LIKE '%Email%')",
+               "identifier_filter": "(email IS NOT NULL OR contact_id IS NOT NULL)"
+           },
+           "note": "This table does not have lead_id field, only contact_id"
+       }
+   },
+  
+   "ctes": {
+       "contacts_and_leads": {
+           "description": "Combines contacts and leads into a unified structure",
+           "source_tables": ["salesforce_contact", "salesforce_lead"],
+           "operation": "UNION DISTINCT",
+           "output_fields": [
+               "email",
+               "record_id (contact_id or lead_id)",
+               "record_type ('Contact' or 'Lead')",
+               "first_name",
+               "last_name",
+               "title",
+               "account_id"
+           ],
+           "filters": ["email IS NOT NULL"]
+       },
+      
+       "outreach_email_activity": {
+           "description": "Finds all email activity from Outreach across both Salesforce tasks and Outreach tasks",
+           "source_tables": ["salesforce_task", "outreach_task"],
+           "operation": "UNION DISTINCT",
+           "output_fields": [
+               "from_email (LOWER(email))",
+               "contact_id",
+               "lead_id (NULL for outreach_task)",
+               "activity_date"
+           ],
+           "filters": [
+               "Date range: last 3 years",
+               "Email type identification",
+               "Outreach identification (for salesforce_task)",
+               "Has identifier (email or contact_id/lead_id)"
+           ]
+       },
+      
+       "matched_records": {
+           "description": "Matches Outreach email activity to leads and contacts",
+           "source_ctes": ["contacts_and_leads", "outreach_email_activity"],
+           "join_type": "INNER JOIN",
+           "join_conditions": [
+               "LOWER(cl.email) = LOWER(oea.from_email)",
+               "cl.record_id = oea.contact_id",
+               "cl.record_id = oea.lead_id"
+           ],
+           "output_fields": [
+               "record_id",
+               "record_type",
+               "email",
+               "first_name",
+               "last_name",
+               "title",
+               "account_id",
+               "activity_date"
+           ]
+       }
+   },
+  
+   "final_query": {
+       "description": "Aggregates matched records with activity statistics",
+       "aggregations": {
+           "MIN(activity_date)": "first_email_activity_date",
+           "MAX(activity_date)": "last_email_activity_date",
+           "COUNT(*)": "total_email_activities"
+       },
+       "group_by": [
+           "record_type",
+           "email",
+           "first_name",
+           "last_name",
+           "title",
+           "account_id"
+       ],
+       "order_by": [
+           "record_type",
+           "last_email_activity_date DESC"
+       ]
+   },
+  
+   "alternative_query": {
+       "description": "Summary counts only (commented out in SQL)",
+       "aggregations": {
+           "COUNT(DISTINCT record_id)": "total_leads_and_contacts_with_outreach_email_activity",
+           "COUNT(DISTINCT CASE WHEN record_type = 'Contact' THEN record_id END)": "contacts_count",
+           "COUNT(DISTINCT CASE WHEN record_type = 'Lead' THEN record_id END)": "leads_count"
+       }
+   },
+  
+   "relationships": {
+       "contacts_to_activity": {
+           "type": "many_to_many",
+           "description": "A contact can have multiple email activities, and an activity can match multiple contacts (by email)",
+           "matching_fields": ["email", "contact_id"]
+       },
+       "leads_to_activity": {
+           "type": "many_to_many",
+           "description": "A lead can have multiple email activities, and an activity can match multiple leads (by email)",
+           "matching_fields": ["email", "lead_id"]
+       },
+       "salesforce_task_to_outreach_task": {
+           "type": "union",
+           "description": "Both tables represent Outreach email activity, combined via UNION",
+           "matching_fields": ["email", "contact_id", "activity_date"]
+       }
+   },
+  
+   "data_quality_notes": {
+       "email_matching": "Email addresses are case-insensitive (converted to LOWER)",
+       "null_handling": "Either email or contact_id/lead_id must be present for matching",
+       "date_handling": "Uses DATE type for filtering, ensures consistent date comparisons",
+       "type_coercion": "lead_id is CAST to STRING for NULL values in outreach_task UNION"
+   },
+  
+   "expected_output": {
+       "columns": [
+           "record_type",
+           "email",
+           "first_name",
+           "last_name",
+           "title",
+           "account_id",
+           "first_email_activity_date",
+           "last_email_activity_date",
+           "total_email_activities"
+       ],
+       "row_count_estimate": "~200,000+ (based on current results: 203,037)",
+       "sorting": "By record_type, then by last_email_activity_date descending"
+   }
+}
+
+
+
+
+def get_table_fields(table_name):
+   """Get all fields used for a specific table"""
+   if table_name in QUERY_DATA_STRUCTURE["tables"]:
+       return QUERY_DATA_STRUCTURE["tables"][table_name]["fields_used"]
+   return None
+
+
+
+
+def get_table_filters(table_name):
+   """Get all filters applied to a specific table"""
+   if table_name in QUERY_DATA_STRUCTURE["tables"]:
+       table = QUERY_DATA_STRUCTURE["tables"][table_name]
+       if "filters" in table:
+           return table["filters"]
+   return None
+
+
+
+
+def get_all_tables():
+   """Get list of all tables used in the query"""
+   return list(QUERY_DATA_STRUCTURE["tables"].keys())
+
+
+
+
+def get_join_conditions():
+   """Get all join conditions used in the query"""
+   return QUERY_DATA_STRUCTURE["ctes"]["matched_records"]["join_conditions"]
+
+
+
+
+def print_data_structure():
+   """Pretty print the data structure for easy viewing"""
+   import json
+   print(json.dumps(QUERY_DATA_STRUCTURE, indent=2, default=str))
+
+
+
+
+def print_summary():
+   """Print a concise summary of the data structure"""
+   print("=" * 80)
+   print(f"Query: {QUERY_DATA_STRUCTURE['query_name']}")
+   print(f"Description: {QUERY_DATA_STRUCTURE['description']}")
+   print(f"Project: {QUERY_DATA_STRUCTURE['project']}")
+   print(f"Date Range: {QUERY_DATA_STRUCTURE['date_range']['lookback_period']}")
+   print("\nTables Used:")
+   for table_name, table_info in QUERY_DATA_STRUCTURE["tables"].items():
+       print(f"  - {table_info['full_path']}")
+       print(f"    Fields: {', '.join(table_info['fields_used'].keys())}")
+   print("\nCTEs:")
+   for cte_name, cte_info in QUERY_DATA_STRUCTURE["ctes"].items():
+       print(f"  - {cte_name}: {cte_info['description']}")
+   print("\nOutput Columns:")
+   print(f"  {', '.join(QUERY_DATA_STRUCTURE['expected_output']['columns'])}")
+   print("=" * 80)
+
+
+
+
+if __name__ == "__main__":
+   import sys
+   if len(sys.argv) > 1 and sys.argv[1] == "--summary":
+       print_summary()
+   else:
+       print_data_structure()
+
+
+
+
+[a]new field
+[b]@vishnu@quizizz.com was thinking the added social proof flow could work for the referred admin form leads as well
+[c]That could work @katharine@quizizz.com
+[d]Adding referred admin themselves into this flow so we can verify their role
+[e]@vishnu@quizizz.com was thinking the added social proof flow could work for the referred admin form leads as well
+[f]That could work @katharine@quizizz.com
+[g]per @vishnu@quizizz.com; this would go into the title field
+[h]might want to populate last enriched date field
+[i]New field
+[j]if no new field available, can write into reply categorization field (add, not replace content)

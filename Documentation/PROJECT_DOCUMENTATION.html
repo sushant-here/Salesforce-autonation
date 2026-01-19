@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scaling Social Proof Admin Campaigns - Project Documentation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 {
+            color: #1a1a1a;
+            border-bottom: 3px solid #4f46e5;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #1a1a1a;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #374151;
+            margin-top: 30px;
+        }
+        h4 {
+            color: #4b5563;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f3f4f6;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        code {
+            background-color: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+        .highlight-red { color: #dc2626; font-weight: bold; }
+        .highlight-yellow { color: #d97706; font-weight: bold; }
+        .highlight-green { color: #059669; font-weight: bold; }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .badge-complete { background-color: #d1fae5; color: #065f46; }
+        .badge-high { background-color: #fee2e2; color: #991b1b; }
+        .badge-medium { background-color: #fef3c7; color: #92400e; }
+        .badge-low { background-color: #dbeafe; color: #1e40af; }
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .section-divider {
+            border-top: 2px solid #e5e7eb;
+            margin: 40px 0;
+        }
+        .flow-diagram {
+            background-color: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            white-space: pre;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+        .note {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        strong { color: #1f2937; }
+    </style>
+</head>
+<body>
+
+<h1>Scaling Social Proof Admin Campaigns</h1>
+<p><em>Project Documentation - Last Updated: January 16, 2026</em></p>
+
+<h2>Project Overview</h2>
+
+<p>An AI-powered email automation system for <strong>Wayground</strong> (formerly Quizizz) that processes teacher email replies to extract referrals, enrich contact data, and prepare leads for Salesforce.</p>
+
+<p><strong>Goal: Save ~300 SDR hours in Q1</strong> by automating the manual process of interpreting replies, extracting referrals, and enriching contact information.</p>
+
+<h3>Business Context</h3>
+<ul>
+    <li>Teacher-driven referrals are one of Wayground's most effective acquisition channels</li>
+    <li>Goal: Triple referred-admin volume while doubling conversion (6x improvement)</li>
+    <li>Email-based referral campaigns will account for 30-50% of H1 referred admin volume</li>
+    <li>Currently requires heavy manual SDR effort to process</li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h2>Project Structure</h2>
+
+<pre>
+Salesforce-automation/
+├── backend/                          # FastAPI Backend
+│   ├── main.py                       # Main API application (1197 lines)
+│   ├── config.py                     # Configuration settings
+│   ├── requirements.txt              # Python dependencies
+│   ├── .env                          # Environment variables (API keys)
+│   └── venv/                         # Python virtual environment
+│
+├── frontend/                         # React Frontend
+│   ├── src/
+│   │   ├── App.jsx                   # Main app with navigation
+│   │   ├── main.jsx                  # React entry point
+│   │   ├── index.css                 # Tailwind CSS styles
+│   │   ├── pages/
+│   │   │   ├── LeadProcessor.jsx     # Streamlined 3-phase processor
+│   │   │   ├── IntentClassification.jsx  # Email classification UI
+│   │   │   └── ReferralExtraction.jsx    # Referral extraction UI
+│   │   ├── components/               # Reusable UI components
+│   │   └── services/
+│   │       └── api.js                # API client with streaming support
+│   ├── package.json                  # Node.js dependencies
+│   └── vite.config.js                # Vite build configuration
+│
+├── Test Data/
+│   ├── Test-8-emails.csv             # 8 sample emails for quick testing
+│   ├── test_50_emails.csv            # 50 sample emails
+│   └── Reply Categorization Samples - Unlabeled.csv  # Full dataset (1786 emails)
+│
+└── Documentation/
+    ├── PROJECT_DOCUMENTATION.md      # This document
+    └── presentation.html             # Project presentation
+</pre>
+
+<div class="section-divider"></div>
+
+<h2>What Has Been Implemented</h2>
+
+<h3><span class="badge badge-complete">✓ COMPLETE</span> Backend (FastAPI)</h3>
+
+<h4>Core AI Functions</h4>
+<table>
+    <tr>
+        <th>Function</th>
+        <th>Description</th>
+        <th>Status</th>
+    </tr>
+    <tr>
+        <td><code>classify_email_with_claude()</code></td>
+        <td>Classifies emails into 10 intent categories using Claude Sonnet</td>
+        <td>✓ Complete</td>
+    </tr>
+    <tr>
+        <td><code>extract_referrals_with_claude()</code></td>
+        <td>Extracts referral info (name, title, org, email, phone, quotes)</td>
+        <td>✓ Complete</td>
+    </tr>
+    <tr>
+        <td><code>enrich_with_edulead()</code></td>
+        <td>Enriches contacts using EduLead API with multiple search strategies</td>
+        <td>✓ Complete</td>
+    </tr>
+</table>
+
+<h4>API Endpoints</h4>
+
+<p><strong>Health & Utility</strong></p>
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/health</code></td><td>GET</td><td>Health check</td></tr>
+    <tr><td><code>/api/v1/health</code></td><td>GET</td><td>Health check (versioned)</td></tr>
+    <tr><td><code>/api/v1/categories</code></td><td>GET</td><td>Get classification categories</td></tr>
+</table>
+
+<p><strong>Flow 1: Intent Classification</strong></p>
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/api/v1/classify</code></td><td>POST</td><td>Classify single email</td></tr>
+    <tr><td><code>/api/v1/classify/bulk</code></td><td>POST</td><td>Classify multiple emails</td></tr>
+    <tr><td><code>/api/v1/classify/csv</code></td><td>POST</td><td>Upload & classify CSV file</td></tr>
+    <tr><td><code>/api/v1/classify/csv/stream</code></td><td>POST</td><td>Upload & stream classification results (SSE)</td></tr>
+</table>
+
+<p><strong>Flow 2: Referral Extraction</strong></p>
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/api/v1/extract-referrals</code></td><td>POST</td><td>Extract referrals from single email</td></tr>
+    <tr><td><code>/api/v1/extract-referrals/bulk</code></td><td>POST</td><td>Extract from multiple emails</td></tr>
+    <tr><td><code>/api/v1/extract-referrals/stream</code></td><td>POST</td><td>Stream extraction results (SSE)</td></tr>
+</table>
+
+<p><strong>Streamlined Pipeline</strong></p>
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/api/v1/process-leads/stream</code></td><td>POST</td><td>Full pipeline: Classify → Extract → Enrich (SSE)</td></tr>
+    <tr><td><code>/api/v1/enrich-referral</code></td><td>POST</td><td>Enrich single referral with EduLead</td></tr>
+</table>
+
+<p><strong>Export</strong></p>
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/api/v1/export/csv</code></td><td>POST</td><td>Export results to CSV</td></tr>
+    <tr><td><code>/api/v1/export/excel</code></td><td>POST</td><td>Export results to Excel</td></tr>
+</table>
+
+<h4>Classification Categories (10 total)</h4>
+<ol>
+    <li><strong>Complete Referral</strong> - Has admin referral WITH contact info (email/phone)</li>
+    <li><strong>Incomplete Referral</strong> - Has admin referral but MISSING contact info</li>
+    <li><strong>Direct Engagement</strong> - Teacher interested, asking questions (no referral)</li>
+    <li><strong>Not Interested</strong> - Declines, unsubscribe, no interest</li>
+    <li><strong>Support Request</strong> - Technical issues, product support</li>
+    <li><strong>Out of Office</strong> - Auto-reply, vacation message</li>
+    <li><strong>Meeting Request</strong> - Wants to schedule call/meeting</li>
+    <li><strong>Follow Up Later</strong> - Interested but not now</li>
+    <li><strong>Wrong Contact</strong> - Not the right person</li>
+    <li><strong>Miscellaneous Engagement</strong> - Doesn't fit other categories</li>
+</ol>
+
+<h3><span class="badge badge-complete">✓ COMPLETE</span> Frontend (React + Tailwind)</h3>
+
+<h4>Pages</h4>
+<table>
+    <tr><th>Page</th><th>Route</th><th>Description</th></tr>
+    <tr><td>Lead Processor</td><td><code>/</code></td><td>Streamlined 3-phase pipeline (main page)</td></tr>
+    <tr><td>Intent Classification</td><td><code>/classify</code></td><td>Individual email classification with filtering</td></tr>
+    <tr><td>Referral Extraction</td><td><code>/referrals</code></td><td>Extract referrals from classified emails</td></tr>
+</table>
+
+<h4>Features</h4>
+<ul>
+    <li>Real-time streaming results using Server-Sent Events (SSE)</li>
+    <li>Progress tracking for each processing phase</li>
+    <li>Filter results by category</li>
+    <li>Sort by any column</li>
+    <li>Download as CSV or Excel</li>
+    <li>Spreadsheet view modal</li>
+    <li>Category badges with color coding</li>
+    <li>Confidence bars</li>
+    <li>Error handling and display</li>
+</ul>
+
+<h3><span class="badge badge-complete">✓ COMPLETE</span> Technical Infrastructure</h3>
+<ul>
+    <li>FastAPI with async support</li>
+    <li>SSE streaming for real-time updates</li>
+    <li>React 18 with Vite</li>
+    <li>Tailwind CSS for styling</li>
+    <li>Axios for API calls</li>
+    <li>Claude Sonnet (claude-sonnet-4-20250514) for AI</li>
+    <li>EduLead API for data enrichment</li>
+    <li>Pandas for CSV/Excel processing</li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h2>What Needs to Be Implemented</h2>
+
+<h3><span class="badge badge-high">🔴 HIGH PRIORITY</span> Salesforce Integration</h3>
+<p><strong>Estimated Effort:</strong> 2-3 days once credentials received</p>
+
+<h4>Required Features</h4>
+<ol>
+    <li><strong>Read Lead/Contact Data</strong>
+        <ul>
+            <li>Query existing leads by email</li>
+            <li>Duplicate detection before creating new leads</li>
+        </ul>
+    </li>
+    <li><strong>Write Classification Results</strong>
+        <ul>
+            <li>Populate <code>Reply_Categorization__c</code> field on Lead object</li>
+            <li>Match by teacher email address</li>
+        </ul>
+    </li>
+    <li><strong>Create New Leads from Referrals</strong>
+        <ul>
+            <li>Create Lead records for extracted referrals</li>
+            <li>Populate fields: Name, Title, Email, Phone, Organization</li>
+            <li>Set Lead Source, Status, Owner</li>
+        </ul>
+    </li>
+    <li><strong>Update Existing Leads</strong>
+        <ul>
+            <li>Write <code>Social_Proof__c</code> field with testimonial quotes</li>
+            <li>Update verified job titles from enrichment</li>
+            <li>Log <code>AI_Processed_Date__c</code></li>
+        </ul>
+    </li>
+</ol>
+
+<h4>Required Salesforce Configuration</h4>
+<p>Custom Fields to Create:</p>
+<ul>
+    <li><code>Lead.Reply_Categorization__c</code> (Picklist)</li>
+    <li><code>Lead.Social_Proof__c</code> (Long Text Area)</li>
+    <li><code>Lead.Referral_Source_Email__c</code> (Email)</li>
+    <li><code>Lead.AI_Processed_Date__c</code> (Date/Time)</li>
+</ul>
+
+<h4>Required Credentials</h4>
+<ul>
+    <li>Salesforce Instance URL</li>
+    <li>Client ID (Consumer Key)</li>
+    <li>Client Secret (Consumer Secret)</li>
+    <li>Username + Password + Security Token</li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h3><span class="badge badge-medium">🟡 MEDIUM PRIORITY</span> Metabase Integration</h3>
+<p><strong>Estimated Effort:</strong> 1-2 days once access received</p>
+
+<h4>Required Features</h4>
+<ol>
+    <li><strong>Connect to Metabase API</strong>
+        <ul>
+            <li>Fetch email reply data automatically</li>
+            <li>No more manual CSV uploads</li>
+        </ul>
+    </li>
+    <li><strong>Query Email Data</strong>
+        <ul>
+            <li>Filter by <code>lead_source_detail</code></li>
+            <li>Get email threads with replies</li>
+        </ul>
+    </li>
+    <li><strong>Schedule Processing</strong>
+        <ul>
+            <li>Daily/weekly automated runs</li>
+            <li>Process new emails since last run</li>
+        </ul>
+    </li>
+</ol>
+
+<h4>Data Sources (from BigQuery)</h4>
+<ul>
+    <li><code>quizizz-org.clean.salesforce_contact</code></li>
+    <li><code>quizizz-org.clean.salesforce_lead</code></li>
+    <li><code>quizizz-org.clean.salesforce_task</code></li>
+    <li><code>quizizz-org.clean.outreach_task</code></li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h3><span class="badge badge-medium">🟡 MEDIUM PRIORITY</span> Additional Enrichment</h3>
+<p><strong>Estimated Effort:</strong> 1-2 days</p>
+
+<h4>Current: EduLead API</h4>
+<ul>
+    <li>Specialized for education contacts</li>
+    <li>Searches by name + organization + title</li>
+    <li>Returns verified email, phone, LinkedIn, NCES ID</li>
+</ul>
+
+<h4>Potential Additional Sources</h4>
+<ul>
+    <li>Clearbit (company enrichment)</li>
+    <li>Hunter.io (email finding)</li>
+    <li>Apollo.io (contact data)</li>
+    <li>ZoomInfo (B2B data)</li>
+    <li>LinkedIn Sales Navigator API</li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h3><span class="badge badge-low">🟢 LOW PRIORITY (for MVP)</span> Workflow Automation</h3>
+<p><strong>Estimated Effort:</strong> 2-3 days</p>
+
+<h4>Required Features</h4>
+<ol>
+    <li><strong>48-Hour Delay Workflow</strong>
+        <ul>
+            <li>Between Flow 1 & Flow 2</li>
+            <li>Allow time for teacher testimonial gathering</li>
+        </ul>
+    </li>
+    <li><strong>Outreach.io Integration</strong>
+        <ul>
+            <li>Auto-sequence referring teachers</li>
+            <li>Request testimonials and social proof</li>
+        </ul>
+    </li>
+    <li><strong>Scheduling</strong>
+        <ul>
+            <li>Cron jobs for daily processing</li>
+            <li>Batch processing of new emails</li>
+        </ul>
+    </li>
+    <li><strong>Notifications</strong>
+        <ul>
+            <li>Email alerts on completion</li>
+            <li>Error notifications</li>
+        </ul>
+    </li>
+</ol>
+
+<div class="section-divider"></div>
+
+<h2>Implementation Flow Diagram</h2>
+
+<h3>Current Implementation</h3>
+<div class="flow-diagram">
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│   UPLOAD     │────▶│   CLASSIFY   │────▶│   EXTRACT    │────▶│   ENRICH     │
+│   CSV File   │     │   (Claude)   │     │  Referrals   │     │  (EduLead)   │
+└──────────────┘     └──────────────┘     └──────────────┘     └──────────────┘
+                            │                    │                     │
+                            ▼                    ▼                     ▼
+                     10 Categories        Name, Title,          Email, Phone,
+                     + Confidence         Org, Quote            LinkedIn, NCES
+                                                                       │
+                                                                       ▼
+                                                              ┌──────────────┐
+                                                              │   DOWNLOAD   │
+                                                              │  CSV/Excel   │
+                                                              └──────────────┘
+</div>
+
+<h3>Future Implementation</h3>
+<div class="flow-diagram">
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│   METABASE   │────▶│   CLASSIFY   │────▶│  SALESFORCE  │────▶│   OUTREACH   │
+│  Auto-fetch  │     │   (Claude)   │     │   Write      │     │   Sequence   │
+└──────────────┘     └──────────────┘     └──────────────┘     └──────────────┘
+                                                │
+                                    ┌───────────────────────┐
+                                    │    48 HOUR DELAY      │
+                                    └───────────────────────┘
+                                                │
+                                                ▼
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│   Email      │────▶│   EXTRACT    │────▶│   ENRICH     │────▶│  SALESFORCE  │
+│   Replies    │     │  Referrals   │     │   Contacts   │     │ Create Leads │
+└──────────────┘     └──────────────┘     └──────────────┘     └──────────────┘
+</div>
+
+<div class="section-divider"></div>
+
+<h2>How to Run</h2>
+
+<h3>Backend</h3>
+<pre>
+cd backend
+source venv/bin/activate  # or: venv\Scripts\activate (Windows)
+uvicorn main:app --reload --port 8000
+</pre>
+
+<h3>Frontend</h3>
+<pre>
+cd frontend
+npm install
+npm run dev
+</pre>
+
+<h3>Environment Variables (backend/.env)</h3>
+<pre>
+ANTHROPIC_API_KEY=your_anthropic_api_key
+EDULEAD_API_KEY=your_edulead_api_key
+</pre>
+
+<h3>Access URLs</h3>
+<ul>
+    <li><strong>Frontend:</strong> http://localhost:3000</li>
+    <li><strong>Backend API:</strong> http://localhost:8000</li>
+    <li><strong>API Docs:</strong> http://localhost:8000/docs</li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h2>CSV File Format</h2>
+
+<h3>Required Column</h3>
+<ul>
+    <li><code>Comments</code> or <code>email_text</code> - The email content to process</li>
+</ul>
+
+<h3>Optional Columns (enhance results)</h3>
+<ul>
+    <li><code>Subject</code> - Email subject line</li>
+    <li><code>Company / Account</code> - School/organization name</li>
+    <li><code>Email</code> - Sender email address</li>
+    <li><code>Date</code> - Email date</li>
+    <li><code>Contact</code> - Contact name</li>
+</ul>
+
+<div class="section-divider"></div>
+
+<h2>Tech Stack</h2>
+
+<table>
+    <tr><th>Component</th><th>Technology</th></tr>
+    <tr><td>Backend</td><td>Python 3.11, FastAPI, Uvicorn</td></tr>
+    <tr><td>Frontend</td><td>React 18, Vite, Tailwind CSS</td></tr>
+    <tr><td>AI</td><td>Anthropic Claude Sonnet (claude-sonnet-4-20250514)</td></tr>
+    <tr><td>Enrichment</td><td>EduLead API</td></tr>
+    <tr><td>Streaming</td><td>Server-Sent Events (SSE)</td></tr>
+    <tr><td>Export</td><td>Pandas, OpenPyXL</td></tr>
+</table>
+
+<div class="section-divider"></div>
+
+<h2>Dependencies</h2>
+
+<h3>Backend (requirements.txt)</h3>
+<pre>
+fastapi==0.109.0
+uvicorn==0.27.0
+anthropic==0.45.0
+pandas==2.2.0
+openpyxl==3.1.2
+python-multipart==0.0.9
+pydantic==2.6.0
+pydantic-settings==2.1.0
+httpx==0.26.0
+python-dotenv==1.0.0
+sse-starlette==1.8.2
+</pre>
+
+<h3>Frontend (package.json)</h3>
+<pre>
+react: ^18.2.0
+react-dom: ^18.2.0
+react-router-dom: ^6.22.0
+axios: ^1.6.7
+lucide-react: ^0.330.0
+</pre>
+
+<div class="section-divider"></div>
+
+<h2>Action Items for Full Implementation</h2>
+
+<h3>For Sales Team</h3>
+<ol>
+    <li>Provide Salesforce API credentials</li>
+    <li>Specify Lead owner for new referral leads</li>
+    <li>Define duplicate detection rules</li>
+    <li>Specify Lead Status for referrals</li>
+    <li>Create required custom fields in Salesforce</li>
+</ol>
+
+<h3>For Data Team</h3>
+<ol>
+    <li>Provide Metabase API access</li>
+    <li>Identify query containing email reply data</li>
+    <li>Provide BigQuery access if needed</li>
+</ol>
+
+<h3>For IT/Security</h3>
+<ol>
+    <li>Define deployment environment</li>
+    <li>Specify IP whitelisting requirements</li>
+    <li>Define authentication requirements for dashboard</li>
+</ol>
+
+<h3>For Management</h3>
+<ol>
+    <li>Choose data enrichment tool (or budget for new one)</li>
+    <li>Confirm Outreach.io integration requirements</li>
+    <li>Set target go-live date</li>
+</ol>
+
+<div class="section-divider"></div>
+
+<h2>Contact & Support</h2>
+<ul>
+    <li><strong>Backend logs:</strong> Port 8000 console output</li>
+    <li><strong>Frontend:</strong> http://localhost:3000</li>
+    <li><strong>API Documentation:</strong> http://localhost:8000/docs</li>
+</ul>
+
+<p><em>Last Updated: January 16, 2026</em></p>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+================================================================================
+WAYGROUND EMAIL AUTOMATION - PROJECT STATUS & REQUIREMENTS
+================================================================================
+Generated: January 16, 2026
+Project: AI-Powered Email Classification & Referral Extraction
+Goal: Save ~300 SDR hours in Q1 by automating email processing
+
+================================================================================
+SECTION 1: CURRENT IMPLEMENTATION STATUS
+================================================================================
+
+[COMPLETED] Flow 1: Intent Classification
+-----------------------------------------
+- Upload CSV with email threads
+- Claude AI classifies emails into 6 categories:
+  * Referral
+  * Direct Engagement
+  * Not Interested
+  * Support Request
+  * Out of Office
+  * Miscellaneous Engagement
+- Real-time streaming results
+- Filter by category
+- Sort by any column (Date, Company, Subject, Classification, Confidence)
+- Download as CSV or Excel
+- Spreadsheet view modal
+
+[COMPLETED] Flow 2: Referral Extraction
+---------------------------------------
+- Process emails classified as "Referral"
+- Claude AI extracts:
+  * Full Name
+  * Title/Role
+  * Organization
+  * Email (if mentioned)
+  * Phone (if mentioned)
+  * Social Proof Quote (testimonials)
+- Real-time streaming results
+- Filter by status (Complete/Needs Review)
+- Sort by any column
+- Download as CSV or Excel
+- Spreadsheet view modal
+
+[COMPLETED] Technical Infrastructure
+------------------------------------
+- FastAPI backend with SSE streaming
+- React frontend with Tailwind CSS
+- Claude AI integration (claude-sonnet-4-20250514)
+- CSV/Excel export functionality
+- Progress tracking during processing
+
+
+================================================================================
+SECTION 2: FEATURES NOT YET IMPLEMENTED
+================================================================================
+
+[NOT IMPLEMENTED] Salesforce Integration
+----------------------------------------
+1. Read existing Lead/Contact data
+2. Write "Reply Categorization" field to Lead object
+3. Create new Lead records from extracted referrals
+4. Update existing Lead records
+5. Write "Social Proof" field to Lead object
+6. Duplicate detection before creating leads
+
+[NOT IMPLEMENTED] Data Enrichment
+---------------------------------
+1. Email lookup for referrals (when not provided in email)
+2. Phone lookup for referrals
+3. Company/Organization validation
+4. LinkedIn profile lookup
+5. Data quality scoring
+
+[NOT IMPLEMENTED] Data Source Integration
+-----------------------------------------
+1. Metabase API connection to fetch emails automatically
+2. BigQuery integration for Outreach email activity
+3. Scheduled/automated email fetching
+4. SQL queries for:
+   - salesforce_contact table
+   - salesforce_lead table
+   - salesforce_task table
+   - outreach_task table
+
+[NOT IMPLEMENTED] Workflow Automation
+-------------------------------------
+1. 48-hour delay scheduling between Flow 1 & Flow 2
+2. Outreach.io integration for testimonial sequences
+3. Automated daily/weekly processing
+4. Email notifications for completed batches
+5. Error alerting and retry mechanisms
+
+
+================================================================================
+SECTION 3: REQUIREMENTS FROM SALES TEAM
+================================================================================
+
+A. SALESFORCE ACCESS & CONFIGURATION
+------------------------------------
+Required Information:
+[ ] Salesforce Instance URL (e.g., https://yourcompany.salesforce.com)
+[ ] API Credentials:
+    - Client ID (Consumer Key)
+    - Client Secret (Consumer Secret)
+    - Username
+    - Password + Security Token
+[ ] Salesforce Edition (Enterprise, Professional, etc.)
+
+Required Permissions:
+[ ] API access enabled for integration user
+[ ] Read/Write access to Lead object
+[ ] Read/Write access to Contact object
+[ ] Permission to create custom fields
+
+Custom Fields Needed (to be created in Salesforce):
+[ ] Lead.Reply_Categorization__c (Picklist)
+    Values: Referral, Direct Engagement, Not Interested, Support Request,
+            Out of Office, Miscellaneous Engagement
+[ ] Lead.Social_Proof__c (Long Text Area)
+[ ] Lead.Referral_Source_Email__c (Email) - who referred them
+[ ] Lead.AI_Processed_Date__c (Date/Time)
+
+Questions for Sales Team:
+1. Which Salesforce user should own newly created Leads?
+2. What is the default Lead Source for referrals?
+3. Should we check for duplicates before creating? If yes, by what field?
+4. What Lead Status should new referrals have?
+5. Are there any required fields on Lead that must be populated?
+
+
+B. METABASE / DATA WAREHOUSE ACCESS
+-----------------------------------
+Required Information:
+[ ] Metabase URL
+[ ] API Key or Username/Password
+[ ] Database connection details (if direct BigQuery access needed)
+[ ] Relevant dashboard/query IDs for email data
+
+Questions for Data Team:
+1. Which Metabase question/query contains the email reply data?
+2. What is the refresh frequency of the data?
+3. Are there any rate limits on the API?
+4. What date range of emails should we process?
+
+
+C. DATA ENRICHMENT TOOLS
+------------------------
+Options (need decision from team):
+[ ] Clearbit - for company/contact enrichment
+[ ] Hunter.io - for email finding
+[ ] Apollo.io - for contact data
+[ ] ZoomInfo - for B2B contact data
+[ ] LinkedIn Sales Navigator API
+
+Required Information (once tool is chosen):
+[ ] API Key / Credentials
+[ ] Rate limits
+[ ] Cost per lookup (for budgeting)
+
+Questions:
+1. Which enrichment tool does the company already have access to?
+2. What is the budget for enrichment API calls?
+3. Is there a preferred vendor?
+
+
+D. OUTREACH.IO INTEGRATION (Optional)
+-------------------------------------
+Required Information:
+[ ] Outreach API credentials
+[ ] Sequence IDs for testimonial gathering
+[ ] User/Mailbox to send from
+
+Questions:
+1. Is Outreach.io currently used for follow-up sequences?
+2. What sequence should referrals be added to?
+3. What is the 48-hour delay workflow requirement exactly?
+
+
+================================================================================
+SECTION 4: TECHNICAL REQUIREMENTS FROM IT/DEVOPS
+================================================================================
+
+A. DEPLOYMENT
+-------------
+[ ] Server/hosting environment (AWS, GCP, Heroku, etc.)
+[ ] Domain name for the application
+[ ] SSL certificate
+[ ] Environment variables management (secrets)
+
+B. SECURITY
+-----------
+[ ] VPN requirements for Salesforce access
+[ ] IP whitelisting requirements
+[ ] SSO/Authentication requirements for the dashboard
+[ ] Data retention policies
+
+C. MONITORING
+-------------
+[ ] Logging infrastructure (CloudWatch, Datadog, etc.)
+[ ] Error alerting (PagerDuty, Slack, email)
+[ ] Performance monitoring
+
+
+================================================================================
+SECTION 5: PRIORITY IMPLEMENTATION ORDER (RECOMMENDED)
+================================================================================
+
+Phase 1: Salesforce Integration (HIGH PRIORITY)
+-----------------------------------------------
+- This completes the core value proposition
+- Allows classified emails to be written back to Salesforce
+- Allows referral leads to be created automatically
+- Estimated effort: 2-3 days once credentials received
+
+Phase 2: Metabase Integration (MEDIUM PRIORITY)
+-----------------------------------------------
+- Automates email fetching (no manual CSV upload)
+- Can be scheduled to run daily
+- Estimated effort: 1-2 days once access received
+
+Phase 3: Data Enrichment (MEDIUM PRIORITY)
+------------------------------------------
+- Fills in missing email/phone for referrals
+- Improves lead quality
+- Estimated effort: 1-2 days once API access received
+
+Phase 4: Workflow Automation (LOW PRIORITY for MVP)
+---------------------------------------------------
+- Scheduling, notifications, retry logic
+- Can be added after core functionality proven
+- Estimated effort: 2-3 days
+
+
+================================================================================
+SECTION 6: QUESTIONS SUMMARY (ACTION ITEMS)
+================================================================================
+
+FOR SALES TEAM:
+1. Can you provide Salesforce API credentials?
+2. Who should own newly created Leads?
+3. What custom fields need to be created? (list provided above)
+4. What are the duplicate detection rules?
+5. What Lead Status should referrals have?
+
+FOR DATA TEAM:
+1. Can you provide Metabase API access?
+2. Which query contains the email reply data?
+3. Can you provide BigQuery access if needed?
+
+FOR IT/SECURITY:
+1. Where should this application be deployed?
+2. Are there IP whitelisting requirements for Salesforce?
+3. What authentication is needed for the dashboard?
+
+FOR MANAGEMENT:
+1. Which data enrichment tool should we use? (or budget for new one)
+2. Is Outreach.io integration required for MVP?
+3. What is the target go-live date?
+
+
+================================================================================
+SECTION 7: CURRENT TEST FILES
+================================================================================
+
+Location: /Users/sushant/Desktop/Salesforce-automation/
+
+Files:
+- test_50_emails.csv              : 50 sample emails for testing
+- Reply Categorization Samples - Labeled.csv    : Labeled training data
+- Reply Categorization Samples - Unlabeled.csv  : Full unlabeled dataset (1786 emails)
+
+
+================================================================================
+CONTACT & SUPPORT
+================================================================================
+
+For technical questions about this implementation:
+- Check backend logs: Backend running on port 8000
+- Check frontend: http://localhost:3000
+
+API Endpoints:
+- Health Check: GET /api/v1/health
+- Classify CSV: POST /api/v1/classify/csv/stream
+- Extract Referrals: POST /api/v1/extract-referrals/stream
+- Export CSV: POST /api/v1/export/csv
+- Export Excel: POST /api/v1/export/excel
+
+================================================================================
+END OF DOCUMENT
+================================================================================

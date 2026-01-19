@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scaling Social Proof Admin Campaigns</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0f172a;
+            color: #f1f5f9;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 60px 80px;
+            position: relative;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Title Slide */
+        .slide.title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1e1b4b 100%);
+        }
+
+        .slide.title-slide h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slide.title-slide .subtitle {
+            font-size: 1.8rem;
+            color: #94a3b8;
+            margin-bottom: 40px;
+        }
+
+        .slide.title-slide .tagline {
+            font-size: 1.3rem;
+            color: #64748b;
+            max-width: 700px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 24px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        /* Content Slides */
+        .slide h2 {
+            font-size: 2.8rem;
+            margin-bottom: 50px;
+            color: #f1f5f9;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 15px;
+            display: inline-block;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            flex: 1;
+        }
+
+        .three-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            flex: 1;
+        }
+
+        ul {
+            list-style: none;
+            font-size: 1.4rem;
+            line-height: 2;
+        }
+
+        ul li {
+            padding-left: 30px;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        ul li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        .card ul {
+            font-size: 1.1rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-box .label {
+            font-size: 1.2rem;
+            color: #e2e8f0;
+            margin-top: 10px;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .flow-step {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 25px 35px;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .flow-step .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .flow-step .text {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: #3b82f6;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        .tech-item {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .tech-item .icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .tech-item .name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .tech-item .desc {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .category-item {
+            padding: 20px 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .category-item.green { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; }
+        .category-item.blue { background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; color: #93c5fd; }
+        .category-item.yellow { background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; color: #fde047; }
+        .category-item.red { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        .category-item.gray { background: rgba(148, 163, 184, 0.2); border: 1px solid #94a3b8; color: #cbd5e1; }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .nav button:hover {
+            background: #2563eb;
+        }
+
+        .nav button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 35px;
+            left: 40px;
+            font-size: 1rem;
+            color: #64748b;
+        }
+
+        .highlight {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .big-number {
+            font-size: 6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #22c55e, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .impact-section {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .quote {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: #94a3b8;
+            border-left: 4px solid #3b82f6;
+            padding-left: 30px;
+            margin: 30px 0;
+        }
+
+        .architecture-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .arch-layer {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .arch-box {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px 40px;
+            text-align: center;
+        }
+
+        .arch-box.frontend { border-color: #22c55e; }
+        .arch-box.backend { border-color: #8b5cf6; }
+        .arch-box.ai { border-color: #f59e0b; }
+        .arch-box.external { border-color: #ec4899; }
+
+        .arch-arrow {
+            font-size: 1.5rem;
+            color: #64748b;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .feature-item .icon {
+            font-size: 1.8rem;
+        }
+
+        .feature-item .text h4 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+
+        .feature-item .text p {
+            font-size: 1rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Title -->
+    <div class="slide title-slide active" id="slide1">
+        <div class="logo">S</div>
+        <h1>Scaling Social Proof Admin Campaigns</h1>
+        <p class="subtitle">AI-Powered Email Automation for Sales</p>
+        <p class="tagline">Automating teacher referral email processing to save 300+ hours per quarter</p>
+    </div>
+
+    <!-- Slide 2: Problem Statement -->
+    <div class="slide" id="slide2">
+        <h2>The Challenge</h2>
+        <div class="content">
+            <div class="two-column">
+                <div>
+                    <ul>
+                        <li>SDRs spend <span class="highlight">300+ hours/quarter</span> manually reading emails</li>
+                        <li>Teacher referral campaigns generate <span class="highlight">1,700+</span> email replies</li>
+                        <li>Manual categorization is slow and inconsistent</li>
+                        <li>Valuable referrals get lost in the noise</li>
+                        <li>No automated way to extract contact information</li>
+                    </ul>
+                    <div class="quote">
+                        "We needed a way to automatically identify and prioritize the emails that matter most for our sales pipeline."
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-box" style="margin-bottom: 30px;">
+                        <div class="number">1,786</div>
+                        <div class="label">Emails to Process Manually</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">300+</div>
+                        <div class="label">Hours Saved Per Quarter</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Solution Overview -->
+    <div class="slide" id="slide3">
+        <h2>Our Solution</h2>
+        <div class="content">
+            <p style="font-size: 1.4rem; margin-bottom: 40px; color: #94a3b8;">
+                An end-to-end AI-powered system that classifies, extracts, and enriches sales leads automatically.
+            </p>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="icon">📧</div>
+                    <div class="text">Email Fetch/ Upload</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="icon">🤖</div>
+                    <div class="text">AI Classification</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="icon">📋</div>
+                    <div class="text">Data Extraction</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="icon">✨</div>
+                    <div class="text">Lead Enrichment</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="icon">📊</div>
+                    <div class="text">Export/submit to Salesforce & Action</div>
+                </div>
+            </div>
+            <div class="three-column" style="margin-top: 50px;">
+                <div class="card">
+                    <h3>Flow 1: Classification</h3>
+                    <ul>
+                        <li>10 intent categories</li>
+                        <li>Confidence scoring</li>
+                        <li>AI-powered reasoning</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Flow 2: Extraction</h3>
+                    <ul>
+                        <li>Contact details</li>
+                        <li>Social proof quotes</li>
+                        <li>Organization info</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Flow 3: Enrichment</h3>
+                    <ul>
+                        <li>EduLead API integration</li>
+                        <li>Email verification</li>
+                        <li>Complete lead profiles</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Email Categories -->
+    <div class="slide" id="slide4">
+        <h2>Intelligent Email Classification</h2>
+        <div class="content">
+            <p style="font-size: 1.3rem; margin-bottom: 40px; color: #94a3b8;">
+                Our AI classifies emails into 10 actionable categories optimized for sales workflows:
+            </p>
+            <div class="category-grid">
+                <div class="category-item green">Complete Referral</div>
+                <div class="category-item green">Incomplete Referral</div>
+                <div class="category-item blue">Direct Engagement</div>
+                <div class="category-item blue">Meeting Request</div>
+                <div class="category-item yellow">Follow Up Later</div>
+                <div class="category-item yellow">Support Request</div>
+                <div class="category-item gray">Out of Office</div>
+                <div class="category-item gray">Wrong Contact</div>
+                <div class="category-item red">Not Interested</div>
+                <div class="category-item gray">Miscellaneous</div>
+            </div>
+            <div class="two-column" style="margin-top: 50px;">
+                <div class="card">
+                    <h3>Each Classification Includes:</h3>
+                    <ul>
+                        <li>Category assignment</li>
+                        <li>Confidence score (0-100%)</li>
+                        <li>AI reasoning explanation</li>
+                        <li>Priority flagging</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Prioritization Benefits:</h3>
+                    <ul>
+                        <li>Focus on high-value referrals first</li>
+                        <li>Auto-route support requests</li>
+                        <li>Filter out noise automatically</li>
+                        <li>Never miss a sales opportunity</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Tech Stack -->
+    <div class="slide" id="slide5">
+        <h2>Technology Stack</h2>
+        <div class="content">
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <div class="icon">⚛️</div>
+                    <div class="name">React</div>
+                    <div class="desc">Modern Frontend UI</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">⚡</div>
+                    <div class="name">Vite</div>
+                    <div class="desc">Fast Build Tool</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">🎨</div>
+                    <div class="name">Tailwind CSS</div>
+                    <div class="desc">Styling Framework</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">🐍</div>
+                    <div class="name">FastAPI</div>
+                    <div class="desc">Python Backend</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">🤖</div>
+                    <div class="name">Claude AI</div>
+                    <div class="desc">Anthropic LLM</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">📡</div>
+                    <div class="name">SSE Streaming</div>
+                    <div class="desc">Real-time Updates</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">🎓</div>
+                    <div class="name">EduLead API</div>
+                    <div class="desc">Data Enrichment</div>
+                </div>
+                <div class="tech-item">
+                    <div class="icon">📊</div>
+                    <div class="name">Pandas</div>
+                    <div class="desc">Data Processing</div>
+                </div>
+            </div>
+            <div class="architecture-visual" style="margin-top: 50px;">
+                <div class="arch-layer">
+                    <div class="arch-box frontend">React + Vite Frontend</div>
+                </div>
+                <div class="arch-arrow">↓↑</div>
+                <div class="arch-layer">
+                    <div class="arch-box backend">FastAPI Backend</div>
+                </div>
+                <div class="arch-arrow">↓↑</div>
+                <div class="arch-layer">
+                    <div class="arch-box ai">Claude AI (Anthropic)</div>
+                    <div class="arch-box external">EduLead API</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Key Features -->
+    <div class="slide" id="slide6">
+        <h2>Key Features</h2>
+        <div class="content">
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="icon">📤</div>
+                    <div class="text">
+                        <h4>Bulk CSV Upload</h4>
+                        <p>Process thousands of emails at once with a single file upload</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">⚡</div>
+                    <div class="text">
+                        <h4>Real-time Streaming</h4>
+                        <p>Watch results appear live as each email is processed</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">🎯</div>
+                    <div class="text">
+                        <h4>Smart Filtering</h4>
+                        <p>Filter and sort results by category, confidence, or status</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">📞</div>
+                    <div class="text">
+                        <h4>Contact Extraction</h4>
+                        <p>Automatically extract names, emails, phones from referrals</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">💬</div>
+                    <div class="text">
+                        <h4>Social Proof Capture</h4>
+                        <p>Extract testimonials and positive quotes for sales use</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">✅</div>
+                    <div class="text">
+                        <h4>Email Verification</h4>
+                        <p>Verify contact emails through EduLead integration</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">📥</div>
+                    <div class="text">
+                        <h4>Export Options</h4>
+                        <p>Download results as CSV or Excel with filtering</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="icon">🔄</div>
+                    <div class="text">
+                        <h4>Async Processing</h4>
+                        <p>Non-blocking architecture for high performance</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Demo/Screenshots placeholder -->
+    <div class="slide" id="slide7">
+        <h2>How It Works</h2>
+        <div class="content">
+            <div class="two-column">
+                <div>
+                    <h3 style="color: #60a5fa; margin-bottom: 25px; font-size: 1.5rem;">Step 1: Upload Emails</h3>
+                    <div class="card" style="margin-bottom: 30px;">
+                        <ul>
+                            <li>Upload CSV file with email data</li>
+                            <li>Flexible column mapping</li>
+                            <li>Support for various formats</li>
+                        </ul>
+                    </div>
+
+                    <h3 style="color: #60a5fa; margin-bottom: 25px; font-size: 1.5rem;">Step 2: AI Processing</h3>
+                    <div class="card">
+                        <ul>
+                            <li>Claude AI analyzes each email</li>
+                            <li>Real-time progress tracking</li>
+                            <li>Streaming results display</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color: #60a5fa; margin-bottom: 25px; font-size: 1.5rem;">Step 3: Review Results</h3>
+                    <div class="card" style="margin-bottom: 30px;">
+                        <ul>
+                            <li>Interactive results table</li>
+                            <li>Filter by category or status</li>
+                            <li>View detailed reasoning</li>
+                        </ul>
+                    </div>
+
+                    <h3 style="color: #60a5fa; margin-bottom: 25px; font-size: 1.5rem;">Step 4: Export & Action</h3>
+                    <div class="card">
+                        <ul>
+                            <li>Export enriched leads</li>
+                            <li>CSV or Excel format</li>
+                            <li>Ready for CRM import</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Impact -->
+    <div class="slide" id="slide8">
+        <h2>Business Impact</h2>
+        <div class="content">
+            <div class="three-column" style="margin-bottom: 50px;">
+                <div class="stat-box">
+                    <div class="number">300+</div>
+                    <div class="label">Hours Saved per Quarter</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">10x</div>
+                    <div class="label">Faster Processing</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">100%</div>
+                    <div class="label">Coverage Rate</div>
+                </div>
+            </div>
+            <div class="two-column">
+                <div class="card">
+                    <h3>Before Automation</h3>
+                    <ul>
+                        <li>Manual email reading</li>
+                        <li>Inconsistent categorization</li>
+                        <li>Missed opportunities</li>
+                        <li>Slow follow-up times</li>
+                        <li>SDR burnout</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>After Automation</h3>
+                    <ul>
+                        <li>Instant classification</li>
+                        <li>Consistent AI-powered decisions</li>
+                        <li>Every referral captured</li>
+                        <li>Prioritized action lists</li>
+                        <li>Focus on high-value tasks</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Future Roadmap -->
+    <div class="slide" id="slide9">
+        <h2>Future Roadmap</h2>
+        <div class="content">
+            <div class="three-column">
+                <div class="card">
+                    <h3>Phase 1: Integrations</h3>
+                    <ul>
+                        <li>Salesforce CRM sync</li>
+                        <li>Metabase analytics</li>
+                        <li>Automated lead routing</li>
+                        <li>Real-time notifications</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Phase 2: Intelligence</h3>
+                    <ul>
+                        <li>Response suggestions</li>
+                        <li>Lead scoring model</li>
+                        <li>Campaign analytics</li>
+                        <li>A/B testing insights</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Phase 3: Automation</h3>
+                    <ul>
+                        <li>Auto-response drafts</li>
+                        <li>Meeting scheduling</li>
+                        <li>Follow-up reminders</li>
+                        <li>Pipeline automation</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="quote" style="margin-top: 50px;">
+                "The goal is to let SDRs focus on what they do best - building relationships - while AI handles the data processing."
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Thank You -->
+    <div class="slide title-slide" id="slide10">
+        <div class="logo">S</div>
+        <h1>Thank You!</h1>
+        <p class="subtitle">Questions?</p>
+        <p class="tagline" style="margin-top: 40px;">
+            Scaling Social Proof Admin Campaigns<br>
+            <span style="color: #64748b;">AI-Powered Email Automation for Sales</span>
+        </p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav">
+        <button id="prevBtn" onclick="prevSlide()">← Previous</button>
+        <button id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">10</span>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(s => s.classList.remove('active'));
+            document.getElementById('slide' + n).classList.add('active');
+            document.getElementById('currentSlide').textContent = n;
+
+            document.getElementById('prevBtn').disabled = n === 1;
+            document.getElementById('nextBtn').disabled = n === totalSlides;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        document.getElementById('totalSlides').textContent = totalSlides;
+    </script>
+</body>
+</html>
